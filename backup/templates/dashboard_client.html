@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="dashboard-grid">
+    <div class="sidebar">
+        <h3>My Profile</h3>
+        <div class="stat-box">Name: <span id="userName">Loading...</span></div>
+        <div class="stat-box">Upcoming: <span id="apptCount">0</span></div>
+        <button onclick="logout()" style="width: 100%; background: #ff7675; color: white; padding: 10px; border:none; border-radius:5px; margin-top:20px; cursor:pointer;">Logout</button>
+    </div>
+    
+    <div class="main-content">
+        <h2>Mood Tracker</h2>
+        <canvas id="moodChart" height="100"></canvas>
+        
+        <h2 style="margin-top: 30px;">My Appointments</h2>
+        <div id="apptList">Loading...</div>
+    </div>
+</div>
+{% endblock %}

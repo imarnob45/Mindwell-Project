@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mindwell</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <!-- Chart.js for Mood Tracker -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+    <!-- Header -->
+    <header>
+        <div class="logo">🧠 Mindwell</div>
+        <nav>
+            <a href="/" class="nav-btn">Home</a>
+            <a href="/faq" class="nav-btn">FAQ</a>
+            <a href="/testimonials" class="nav-btn">Testimonials</a>
+            <a href="/forum" class="nav-btn">Forum</a>
+            <a href="/resources" class="nav-btn">Resources</a>
+            <a href="/payment_history" class="nav-btn">Payment History</a>
+            <a href="/make_payment" class="nav-btn">Make Payment</a>
+            <a href="/test_results" class="nav-btn">Test Results</a>
+            <a href="/panic" class="nav-btn btn-panic">Panic Room</a>
+            <a href="/login-page" class="nav-btn btn-login" id="loginBtn">Login</a>
+        </nav>
+    </header>
+
+    <!-- Page Content Injected Here -->
+    {% block content %}{% endblock %}
+
+    <!-- Global Chatbot -->
+    <div class="chat-btn" onclick="toggleChat()">💬</div>
+    <div class="chat-box" id="chatBox">
+        <div class="chat-header">Mindwell AI Assistant</div>
+        <div class="chat-body" id="chatBody">
+            <div class="msg ai">Hello! I can help you find a doctor, check your schedule, or just chat.</div>
+        </div>
+        <div class="chat-input">
+            <input type="text" id="aiInput" placeholder="Type here..." onkeypress="if(event.key==='Enter') sendChat()">
+            <button onclick="sendChat()">Send</button>
+        </div>
+    </div>
+
+    <script src="/static/script.js"></script>
+<script src="/static/logic.js"></script>
+</body>
+</html>

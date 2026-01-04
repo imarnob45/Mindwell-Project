@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/page-style.css">
+
+<div class="page-container">
+    <header class="page-header">
+        <h1>Testimonials</h1>
+        <p>See what our users are saying about their experience with Mindwell counselors.</p>
+    </header>
+
+    <div class="testimonials-grid" id="testimonials-grid">
+        <!-- Testimonials will be loaded here dynamically -->
+        <div class="loading-spinner"></div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        fetch('/client/reviews')
+            .then(response => response.json())
+            .then(data => {
+                const grid = document.getElementById('testimonials-grid');
+                grid.innerHTML = ''; // Clear the loading spinner
+
+                if (data.status === 'success' && data.reviews.length > 0) {
+                    data.reviews.forEach(review => {
+                        const card = document.createElement('div');
+                        card.className = 'testimonial-card';
+
+                        const stars = '★'.repeat(review.Rating) + '☆'.repeat(5 - review.Rating);
+
+                        card.innerHTML = `
+                            <div class="rating">${stars}</div>
+                            <p class="comment">"${review.Comment}"</p>
+                            <div class="author-info">
+                                <span class="client-name">- ${review.Client_Name}</span>
+                                <span class="counselor-name">(with Dr. ${review.Counselor_Name.replace('Dr. ', '')})</span>
+                            </div>
+                        `;
+                        grid.appendChild(card);
+                    });
+                } else {
+                    grid.innerHTML = '<p>No testimonials found.</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching testimonials:', error);
+                const grid = document.getElementById('testimonials-grid');
+                grid.innerHTML = '<p>Could not load testimonials. Please try again later.</p>';
+            });
+    });
+</script>
+{% endblock %}

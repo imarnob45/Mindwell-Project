@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/page-style.css">
+<style>
+    .panic-container {
+        text-align: center;
+        max-width: 600px;
+        margin: 4rem auto;
+        padding: 2rem;
+        background: #fff;
+        border: 1px solid #f0f0f0;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.07);
+        border-radius: 8px;
+    }
+    .panic-container h1 {
+        font-size: 2.5rem;
+        color: #d93025; /* Red for urgency */
+        margin-bottom: 1rem;
+    }
+    .panic-container p {
+        font-size: 1.1rem;
+        color: #555;
+        line-height: 1.6;
+        margin-bottom: 2rem;
+    }
+    .panic-button {
+        background-color: #d93025;
+        color: white;
+        border: none;
+        padding: 15px 30px;
+        font-size: 1.3rem;
+        font-weight: 600;
+        border-radius: 5px;
+        cursor: pointer;
+        transition: background-color 0.3s, transform 0.2s;
+        width: 100%;
+    }
+    .panic-button:hover {
+        background-color: #b0261e;
+        transform: scale(1.02);
+    }
+    .status-message {
+        margin-top: 1.5rem;
+        font-size: 1rem;
+        font-weight: 500;
+        height: 20px; /* Reserve space */
+    }
+    .status-message.success {
+        color: #28a745;
+    }
+    .status-message.error {
+        color: #d93025;
+    }
+</style>
+
+<div class="page-container">
+    <div class="panic-container">
+        <h1>Panic Room</h1>
+        <p>If you are in crisis and need immediate support, press the button below. All available counselors will be notified that you need help right away.</p>
+        <button id="panic-alert-btn" class="panic-button">ALERT COUNSELORS NOW</button>
+        <div id="status-message" class="status-message"></div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const alertBtn = document.getElementById('panic-alert-btn');
+    const statusMsg = document.getElementById('status-message');
+
+    alertBtn.addEventListener('click', function() {
+        if (!confirm("Are you sure you want to send an urgent alert to all counselors?")) {
+            return;
+        }
+
+        // Hardcoded client user ID for demonstration.
+        // In a real app, this would be retrieved from the user's session.
+        const userId = 10; // Alice Wonderland
+
+        alertBtn.disabled = true;
+        alertBtn.textContent = 'Notifying...';
+        statusMsg.textContent = '';
+        statusMsg.className = 'status-message';
+
+        fetch('/panic/alert', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ user_id: userId }),
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                statusMsg.className = 'status-message success';
+                statusMsg.textContent = 'Success! Counselors have been notified. Someone should reach out shortly.';
+                alertBtn.textContent = 'Alert Sent';
+            } else {
+                statusMsg.className = 'status-message error';
+                statusMsg.textContent = data.message || 'An error occurred. Please try again.';
+                alertBtn.disabled = false;
+                alertBtn.textContent = 'ALERT COUNSELORS NOW';
+            }
+        })
+        .catch(error => {
+            console.error('Error sending panic alert:', error);
+            statusMsg.className = 'status-message error';
+            statusMsg.textContent = 'Could not send alert. Please check your connection and try again.';
+            alertBtn.disabled = false;
+            alertBtn.textContent = 'ALERT COUNSELORS NOW';
+        });
+    });
+});
+</script>
+{% endblock %}

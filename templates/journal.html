@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <title>MindCare | Journal</title>
+    <link rel="stylesheet" href="/static/mindcare-style.css">
+    <link rel="stylesheet" href="/static/page-style.css">
+</head>
+
+<body>
+    <header class="header">
+        <nav class="nav">
+            <a href="dashboard.html" class="logo">MindCare</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="ai-chat.html">AI Chat</a></li>
+                <li><a href="appointments.html">Appointments</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+            <a href="#footer" class="contact-btn">Get Support</a>
+        </nav>
+    </header>
+
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1>Personal Journal</h1>
+            <p>A private space for your thoughts and reflections</p>
+        </div>
+    </section>
+
+    <section class="page-content">
+        <div class="content-container">
+            <div class="form-section">
+                <h2 class="content-title" style="color: #A7C7E4;">Create New Entry</h2>
+                <div class="form-group">
+                    <label>Write Your Thoughts</label>
+                    <textarea id="journal-input" class="form-textarea" style="min-height: 250px;" placeholder="Express your thoughts..."></textarea>
+                </div>
+                <button id="save-journal-btn" class="form-btn">Save Entry</button>
+            </div>
+
+            <h2 class="content-title" style="margin-top: 4rem;">Your Journal Entries</h2>
+            <!-- JAVASCRIPT WILL INSERT ENTRIES HERE -->
+        </div>
+    </section>
+
+    <script src="/static/logic.js"></script>
+</body>
+</html>

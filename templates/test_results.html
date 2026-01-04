@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/page-style.css">
+<style>
+    .test-results-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    .test-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+    }
+    .test-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    }
+    .test-card h3 {
+        color: #0056b3;
+        margin-top: 0;
+        margin-bottom: 0.8rem;
+        font-size: 1.4rem;
+    }
+    .test-card p {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+    }
+    .test-card .score-data {
+        background-color: #f8f8f8;
+        border-left: 3px solid #007bff;
+        padding: 10px 15px;
+        margin-top: 1rem;
+        font-family: 'Courier New', Courier, monospace;
+        font-size: 0.9rem;
+        white-space: pre-wrap; /* Preserve whitespace and break lines */
+        word-wrap: break-word; /* Break long words */
+    }
+    .no-results {
+        text-align: center;
+        color: #888;
+        font-size: 1.1rem;
+        margin-top: 3rem;
+    }
+</style>
+
+<div class="page-container">
+    <header class="page-header">
+        <h1>Your Test Results</h1>
+        <p>Review the results from your psychological assessments.</p>
+    </header>
+
+    <div class="test-results-grid" id="test-results-grid">
+        <!-- Test results will be loaded here dynamically -->
+        <div class="loading-spinner"></div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const testResultsGrid = document.getElementById('test-results-grid');
+        
+        // Hardcoded client ID for demonstration. In a real app, this would come from user session.
+        // Assuming Alice Wonderland (User_ID 10) is Client_ID 1
+        const clientId = 1; // You might need to adjust this based on your populate_db.py output for a client_id
+
+        function loadTestResults() {
+            testResultsGrid.innerHTML = '<div class="loading-spinner"></div>';
+
+            fetch(`/client/test_results/${clientId}`)
+                .then(response => response.json())
+                .then(data => {
+                    testResultsGrid.innerHTML = ''; // Clear loading spinner
+                    if (data.status === 'success' && data.test_results.length > 0) {
+                        data.test_results.forEach(result => {
+                            const card = document.createElement('div');
+                            card.className = 'test-card';
+                            
+                            // Parse JSON Score_Data
+                            let scoreDataHtml = '<p>No detailed score data.</p>';
+                            if (result.Score_Data) {
+                                try {
+                                    const scoreDataObject = JSON.parse(result.Score_Data);
+                                    scoreDataHtml = '<h4>Scores:</h4>';
+                                    for (const key in scoreDataObject) {
+                                        scoreDataHtml += `<p><strong>${key}:</strong> ${scoreDataObject[key]}</p>`;
+                                    }
+                                } catch (e) {
+                                    scoreDataHtml = `<p>Raw Score Data: ${result.Score_Data}</p>`;
+                                    console.error('Error parsing Score_Data JSON:', e);
+                                }
+                            }
+
+                            card.innerHTML = `
+                                <h3>${result.Test_Type}</h3>
+                                <p>Date: ${result.Result_Date}</p>
+                                <div class="score-data">
+                                    ${scoreDataHtml}
+                                </div>
+                            `;
+                            testResultsGrid.appendChild(card);
+                        });
+                    } else {
+                        testResultsGrid.innerHTML = '<p class="no-results">No test results found.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching test results:', error);
+                    testResultsGrid.innerHTML = '<p class="no-results error">Could not load test results. Please try again later.</p>';
+                });
+        }
+
+        loadTestResults();
+    });
+</script>
+{% endblock %}

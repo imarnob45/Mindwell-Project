@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindCare | AI Assistant</title>
+    <link rel="stylesheet" href="/static/mindcare-style.css">
+    <link rel="stylesheet" href="/static/page-style.css">
+</head>
+<body>
+    <header class="header">
+        <nav class="nav">
+            <a href="dashboard.html" class="logo">MindCare</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="ai-chat.html">AI Chat</a></li>
+            </ul>
+        </nav>
+    </header>
+
+    <section class="page-content">
+        <div class="content-container">
+            <h2 class="content-title">AI Mental Health Assistant</h2>
+            
+            <div class="chat-section">
+                <div class="chat-box" id="chatDisplay" style="background: white; height: 400px; overflow-y:auto;">
+                    <div class="chat-message ai-message">
+                        <div class="message-content">Hello! I am Mindwell AI. How can I support you today?</div>
+                    </div>
+                </div>
+                
+                <div class="chat-input-container">
+                    <input type="text" class="chat-input" id="chatInput" placeholder="Type here...">
+                    <button class="send-btn" onclick="sendChat()">Send</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const API = "http://127.0.0.1:5000";
+        const USER_ID = 14; // Hardcoded for demo
+
+        async function sendChat() {
+            const input = document.getElementById('chatInput');
+            const display = document.getElementById('chatDisplay');
+            const msg = input.value;
+            if(!msg) return;
+
+            // User UI
+            display.innerHTML += `<div class="chat-message user-message"><div class="message-content">${msg}</div></div>`;
+            input.value = "";
+            display.scrollTop = display.scrollHeight;
+
+            // API Call
+            const res = await fetch(`${API}/ai/chat`, {
+                method: 'POST', headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({ user_id: USER_ID, message: msg })
+            });
+            const data = await res.json();
+
+            // AI UI
+            const reply = data.status === 'success' ? data.reply : "Error: " + data.message;
+            display.innerHTML += `<div class="chat-message ai-message"><div class="message-content">${reply}</div></div>`;
+            display.scrollTop = display.scrollHeight;
+        }
+    </script>
+</body>
+</html>

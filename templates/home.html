@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+
+<div class="hero">
+    <h1>Find Your Peace of Mind</h1>
+    <p>Professional counseling, mood tracking, and AI support—all in one place.</p>
+    <button class="btn-cta" onclick="toggleChat()">Take an Appointment</button>
+</div>
+
+<div class="carousel-container">
+    <h2>Meet Our Specialists</h2>
+    <div class="carousel" id="counselorList">
+        <!-- Javascript will load counselors here -->
+        <p>Loading counselors...</p>
+    </div>
+</div>
+
+<!-- Panic Room Section -->
+<div style="text-align: center; margin-top: 50px;">
+    <button onclick="triggerPanic()" style="background: #ff7675; color: white; padding: 15px 30px; border: none; border-radius: 5px; cursor: pointer; font-weight: bold;">🚨 PANIC ROOM (Immediate Help)</button>
+</div>
+
+{% endblock %}

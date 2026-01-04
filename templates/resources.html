@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/page-style.css">
+<style>
+    .resources-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+    }
+    .resource-card {
+        background: #fff;
+        border: 1px solid #e0e0e0;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+        transition: transform 0.2s, box-shadow 0.2s;
+        display: flex;
+        flex-direction: column;
+    }
+    .resource-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 6px 18px rgba(0,0,0,0.1);
+    }
+    .resource-card h3 {
+        color: #0056b3;
+        margin-top: 0;
+        margin-bottom: 0.8rem;
+        font-size: 1.3rem;
+    }
+    .resource-card p {
+        color: #666;
+        font-size: 0.95rem;
+        margin-bottom: 0.5rem;
+        flex-grow: 1;
+    }
+    .resource-card .appointment-info {
+        font-size: 0.85rem;
+        color: #888;
+        border-top: 1px solid #eee;
+        padding-top: 0.8rem;
+        margin-top: 1rem;
+    }
+    .resource-card .download-link {
+        display: inline-block;
+        margin-top: 1rem;
+        background-color: #28a745;
+        color: white;
+        padding: 8px 15px;
+        border-radius: 5px;
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: background-color 0.2s;
+    }
+    .resource-card .download-link:hover {
+        background-color: #218838;
+    }
+    .no-resources {
+        text-align: center;
+        color: #888;
+        font-size: 1.1rem;
+        margin-top: 3rem;
+    }
+</style>
+
+<div class="page-container">
+    <header class="page-header">
+        <h1>Your Assigned Resources</h1>
+        <p>Here you can find all the resources your counselors have shared with you.</p>
+    </header>
+
+    <div class="resources-grid" id="resources-grid">
+        <!-- Resources will be loaded here dynamically -->
+        <div class="loading-spinner"></div>
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const resourcesGrid = document.getElementById('resources-grid');
+        
+        // Hardcoded client ID for demonstration. In a real app, this would come from user session.
+        // Assuming Alice Wonderland (User_ID 10) is Client_ID 1
+        const clientId = 1; // You might need to adjust this based on your populate_db.py output for a client_id
+
+        function loadResources() {
+            resourcesGrid.innerHTML = '<div class="loading-spinner"></div>';
+
+            fetch(`/client/resources/${clientId}`)
+                .then(response => response.json())
+                .then(data => {
+                    resourcesGrid.innerHTML = ''; // Clear loading spinner
+                    if (data.status === 'success' && data.resources.length > 0) {
+                        data.resources.forEach(resource => {
+                            const card = document.createElement('div');
+                            card.className = 'resource-card';
+                            card.innerHTML = `
+                                <h3>${resource.Resource_Name}</h3>
+                                <p>Assigned during appointment ID: ${resource.Appointment_ID}</p>
+                                <div class="appointment-info">
+                                    Status: ${resource.Status}
+                                </div>
+                                <!-- Assuming resources are downloadable. This link might need adjustment. -->
+                                <a href="/static/resources/${resource.Resource_Name}" class="download-link" download>Download</a>
+                            `;
+                            resourcesGrid.appendChild(card);
+                        });
+                    } else {
+                        resourcesGrid.innerHTML = '<p class="no-resources">No resources have been assigned to you yet.</p>';
+                    }
+                })
+                .catch(error => {
+                    console.error('Error fetching resources:', error);
+                    resourcesGrid.innerHTML = '<p class="no-resources error">Could not load resources. Please try again later.</p>';
+                });
+        }
+
+        loadResources();
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,30 @@
+Project Name: Mindwell
+
+Features:
+
+Interface --> 
+1. Introduction to the website
+2. Counselor List (Carousel) with Ratings
+3. Testimonial / User reviews
+4. Live chat [Gemini AI API]
+5. Panic Room Function [Immediately get help from a counselor]
+6. Appointment Widget/Booking.
+7. FAQ
+8. Forum
+9. Login
+
+10. Client/Counselor Profiles
+11. Mood tracker widget [Python Matplot]
+12. Journal
+13. Notification / Reminder
+14. Assigned resources
+15. Payment History
+16. Test results
+
+
+Functions -->
+1. Intelligent Counselor Matching based on specialization and schedules
+2. Secure Payment Gateway Integration.
+3. Notification sending {Counselor to client and vice-versa}
+4. Different profile pages for different types of users {clients and counselors}
+5. Automated Data Archiving/Cleanup Script [Optional]

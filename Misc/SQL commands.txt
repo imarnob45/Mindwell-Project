@@ -1,0 +1,242 @@
+-- 1. Create and Select Database
+CREATE DATABASE IF NOT EXISTS Mindwell;
+USE Mindwell;
+
+-- ==========================================
+-- 2. Base User Tables (Inheritance Strategy)
+-- ==========================================
+
+-- Table: User (Super Class)
+-- Contains shared attributes for Clients, Counselors, and Admins.
+CREATE TABLE Users (
+    User_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Email VARCHAR(150) NOT NULL UNIQUE,
+    Password VARCHAR(255) NOT NULL,
+    Role_type ENUM('Client', 'Counselor', 'Admin') NOT NULL,
+    Phone VARCHAR(20),
+    Name VARCHAR(100) NOT NULL,
+    Gender VARCHAR(20),
+    Access_Level INT DEFAULT 1,
+    Created_At TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+);
+
+-- Table: Client (Sub Class)
+-- Linked 1:1 to Users via User_ID.
+CREATE TABLE Clients (
+    Client_ID INT AUTO_INCREMENT PRIMARY KEY,
+    User_ID INT NOT NULL UNIQUE,
+    Insurance_ID VARCHAR(50),
+    CONSTRAINT fk_client_user FOREIGN KEY (User_ID) 
+        REFERENCES Users(User_ID) ON DELETE CASCADE
+);
+
+-- Table: Counselor (Sub Class)
+-- Linked 1:1 to Users via User_ID.
+CREATE TABLE Counselors (
+    Counselor_ID INT AUTO_INCREMENT PRIMARY KEY,
+    User_ID INT NOT NULL UNIQUE,
+    License_No VARCHAR(50) NOT NULL,
+    Avg_Rating FLOAT DEFAULT 0.0, -- Derived attribute (updated via application logic)
+    CONSTRAINT fk_counselor_user FOREIGN KEY (User_ID) 
+        REFERENCES Users(User_ID) ON DELETE CASCADE
+);
+
+-- Table: Counselor_Specialization (Multivalued Attribute)
+-- Handles the multivalued 'Specialization' attribute for Counselors.
+CREATE TABLE Counselor_Specializations (
+    Counselor_ID INT NOT NULL,
+    Specialization VARCHAR(100) NOT NULL,
+    PRIMARY KEY (Counselor_ID, Specialization),
+    CONSTRAINT fk_spec_counselor FOREIGN KEY (Counselor_ID) 
+        REFERENCES Counselors(Counselor_ID) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 3. Core Functionality Tables
+-- ==========================================
+
+-- Table: Available_Slots
+-- Counselors create slots.
+CREATE TABLE Available_Slots (
+    Slot_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Counselor_ID INT NOT NULL,
+    Start_Time TIME NOT NULL,
+    End_Time TIME NOT NULL,
+    Date DATE NOT NULL,
+    Is_booked BOOLEAN DEFAULT FALSE,
+    CONSTRAINT fk_slot_counselor FOREIGN KEY (Counselor_ID) 
+        REFERENCES Counselors(Counselor_ID) ON DELETE CASCADE
+);
+
+-- Table: Therapy_Plans
+-- Created by Counselors for Clients.
+CREATE TABLE Therapy_Plans (
+    Plan_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Client_ID INT NOT NULL,
+    Counselor_ID INT NOT NULL, -- Added to track who created the plan
+    Description TEXT,
+    Start_Date DATE,
+    End_Date DATE,
+    CONSTRAINT fk_plan_client FOREIGN KEY (Client_ID) REFERENCES Clients(Client_ID) ON DELETE CASCADE,
+    CONSTRAINT fk_plan_counselor FOREIGN KEY (Counselor_ID) REFERENCES Counselors(Counselor_ID)
+);
+
+-- Table: Appointments
+-- Links Client to a Slot. Includes 'Payment' requirement logic implicitly as the parent of a Payment.
+CREATE TABLE Appointments (
+    Appointment_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Client_ID INT NOT NULL,
+    Slot_ID INT NOT NULL UNIQUE, -- 1:1 Relationship (Occupies)
+    Plan_ID INT, -- N:1 Relationship (Discussed)
+    Status ENUM('Scheduled', 'Completed', 'Cancelled') DEFAULT 'Scheduled',
+    CONSTRAINT fk_appt_client FOREIGN KEY (Client_ID) REFERENCES Clients(Client_ID) ON DELETE CASCADE,
+    CONSTRAINT fk_appt_slot FOREIGN KEY (Slot_ID) REFERENCES Available_Slots(Slot_ID),
+    CONSTRAINT fk_appt_plan FOREIGN KEY (Plan_ID) REFERENCES Therapy_Plans(Plan_ID)
+);
+
+-- Table: Appointment_Resources (Multivalued Attribute)
+-- Resources assigned during an appointment.
+CREATE TABLE Appointment_Resources (
+    Appointment_ID INT NOT NULL,
+    Resource_Name VARCHAR(255) NOT NULL,
+    PRIMARY KEY (Appointment_ID, Resource_Name),
+    CONSTRAINT fk_res_appt FOREIGN KEY (Appointment_ID) 
+        REFERENCES Appointments(Appointment_ID) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 4. New Requirements Tables
+-- ==========================================
+
+-- Table: Payments (New Requirement)
+-- Handles "Payment option before booking".
+CREATE TABLE Payments (
+    Payment_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Appointment_ID INT NOT NULL UNIQUE, -- 1 Payment per Appointment
+    Amount DECIMAL(10, 2) NOT NULL,
+    Payment_Method VARCHAR(50) NOT NULL, -- e.g., 'Credit Card', 'PayPal'
+    Payment_Date TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    Payment_Status ENUM('Pending', 'Completed', 'Failed', 'Refunded') DEFAULT 'Pending',
+    CONSTRAINT fk_payment_appt FOREIGN KEY (Appointment_ID) 
+        REFERENCES Appointments(Appointment_ID) ON DELETE CASCADE
+);
+
+-- Table: AI_Chat_Logs (New Requirement)
+-- Stores interactions between Users (Clients/Counselors) and the Gemini AI.
+CREATE TABLE AI_Chat_Logs (
+    Chat_ID INT AUTO_INCREMENT PRIMARY KEY,
+    User_ID INT NOT NULL,
+    Sender ENUM('User', 'AI') NOT NULL,
+    Message_Content TEXT NOT NULL,
+    Timestamp DATETIME DEFAULT CURRENT_TIMESTAMP,
+    Context_Type ENUM('Booking', 'General_Query', 'Support') DEFAULT 'General_Query',
+    CONSTRAINT fk_chat_user FOREIGN KEY (User_ID) 
+        REFERENCES Users(User_ID) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 5. Logging & Weak Entities
+-- ==========================================
+
+-- Table: Journals (Weak Entity)
+CREATE TABLE Journals (
+    Client_ID INT NOT NULL,
+    Log_Timestamp DATETIME NOT NULL,
+    Entry_Text LONGTEXT, -- Assumed content attribute based on usage
+    PRIMARY KEY (Client_ID, Log_Timestamp),
+    CONSTRAINT fk_journal_client FOREIGN KEY (Client_ID) 
+        REFERENCES Clients(Client_ID) ON DELETE CASCADE
+);
+
+-- Table: Mood_Logs (Weak Entity)
+CREATE TABLE Mood_Logs (
+    Client_ID INT NOT NULL,
+    Log_Timestamp DATETIME NOT NULL,
+    Mood_Score INT CHECK (Mood_Score BETWEEN 1 AND 10),
+    Note TEXT,
+    PRIMARY KEY (Client_ID, Log_Timestamp),
+    CONSTRAINT fk_mood_client FOREIGN KEY (Client_ID) 
+        REFERENCES Clients(Client_ID) ON DELETE CASCADE
+);
+
+-- Table: Panic_Logs (Weak Entity)
+CREATE TABLE Panic_Logs (
+    Client_ID INT NOT NULL,
+    Log_Timestamp DATETIME NOT NULL,
+    Trigger_Cause VARCHAR(255),
+    Note TEXT,
+    PRIMARY KEY (Client_ID, Log_Timestamp),
+    CONSTRAINT fk_panic_client FOREIGN KEY (Client_ID) 
+        REFERENCES Clients(Client_ID) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 6. Notifications, Reviews, and Tests
+-- ==========================================
+
+-- Table: Notifications
+-- Linked to 'User' so both Clients and Counselors can receive them.
+CREATE TABLE Notifications (
+    Notification_ID INT AUTO_INCREMENT PRIMARY KEY,
+    User_ID INT NOT NULL,
+    Content TEXT NOT NULL,
+    Type VARCHAR(50), -- e.g., 'Appointment_Reminder', 'System_Alert'
+    Time DATETIME DEFAULT CURRENT_TIMESTAMP,
+    Is_Read BOOLEAN DEFAULT FALSE,
+    CONSTRAINT fk_notif_user FOREIGN KEY (User_ID) 
+        REFERENCES Users(User_ID) ON DELETE CASCADE
+);
+
+-- Table: Reviews
+-- Clients review Counselors.
+CREATE TABLE Reviews (
+    Review_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Counselor_ID INT NOT NULL,
+    Client_ID INT NOT NULL,
+    Rating INT CHECK (Rating BETWEEN 1 AND 5),
+    Comment TEXT,
+    Created_At DATETIME DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_review_counselor FOREIGN KEY (Counselor_ID) REFERENCES Counselors(Counselor_ID),
+    CONSTRAINT fk_review_client FOREIGN KEY (Client_ID) REFERENCES Clients(Client_ID)
+);
+
+-- Table: Test_Results
+CREATE TABLE Test_Results (
+    Result_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Client_ID INT NOT NULL,
+    Test_Type VARCHAR(100),
+    Result_Date DATE,
+    Score_Data JSON, -- Storing complex score data as JSON
+    CONSTRAINT fk_test_client FOREIGN KEY (Client_ID) 
+        REFERENCES Clients(Client_ID) ON DELETE CASCADE
+);
+
+-- ==========================================
+-- 7. Forum Tables
+-- ==========================================
+
+-- Table: Forum_Posts
+-- Stores top-level forum topics/threads started by any user.
+CREATE TABLE forum_posts (
+    Post_ID INT AUTO_INCREMENT PRIMARY KEY,
+    User_ID INT NOT NULL,
+    Title VARCHAR(255) NOT NULL,
+    Content TEXT NOT NULL,
+    Created_At TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_post_user FOREIGN KEY (User_ID) 
+        REFERENCES Users(User_ID) ON DELETE CASCADE
+);
+
+-- Table: Forum_Replies
+-- Stores replies to a specific forum post.
+CREATE TABLE forum_replies (
+    Reply_ID INT AUTO_INCREMENT PRIMARY KEY,
+    Post_ID INT NOT NULL,
+    User_ID INT NOT NULL,
+    Content TEXT NOT NULL,
+    Created_At TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    CONSTRAINT fk_reply_post FOREIGN KEY (Post_ID) 
+        REFERENCES forum_posts(Post_ID) ON DELETE CASCADE,
+    CONSTRAINT fk_reply_user FOREIGN KEY (User_ID) 
+        REFERENCES Users(User_ID) ON DELETE CASCADE
+);

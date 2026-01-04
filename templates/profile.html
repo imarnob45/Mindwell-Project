@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MindCare | My Profile</title>
+    <link rel="stylesheet" href="/static/mindcare-style.css">
+    <link rel="stylesheet" href="/static/page-style.css">
+</head>
+
+<body>
+    <!-- HEADER -->
+    <header class="header">
+        <nav class="nav">
+            <a href="dashboard.html" class="logo">MindCare</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="ai-chat.html">AI Chat</a></li>
+                <li><a href="appointments.html">Appointments</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+            <div style="display: flex; gap: 10px;">
+                <a href="login.html" class="contact-btn" style="background-color: #264414; border: 1px solid #A7C7E4; color: #A7C7E4;">Login</a>
+                <a href="#footer" class="contact-btn">Get Support</a>
+            </div>
+        </nav>
+    </header>
+
+    <!-- PAGE HEADER -->
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1>My Profile</h1>
+            <p>Manage your account settings</p>
+        </div>
+    </section>
+
+    <!-- PAGE CONTENT -->
+    <section class="page-content">
+        <div class="content-container">
+            
+            <div class="form-section" style="max-width: 800px; margin: 0 auto;">
+                <h2 class="content-title" style="color: #A7C7E4;">Account Details</h2>
+                
+                <div class="form-group">
+                    <label>Full Name</label>
+                    <input type="text" id="prof-name" class="form-input" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Email Address</label>
+                    <input type="text" id="prof-email" class="form-input" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Phone Number</label>
+                    <input type="text" id="prof-phone" class="form-input" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Role</label>
+                    <input type="text" id="prof-role" class="form-input" readonly>
+                </div>
+
+                <div class="form-group">
+                    <label>Insurance ID</label>
+                    <input type="text" id="prof-ins" class="form-input" readonly>
+                </div>
+
+                <button class="form-btn" style="background-color: #ff7675;" onclick="alert('Logged out!'); window.location.href='login.html'">Log Out</button>
+            </div>
+
+        </div>
+    </section>
+
+    <script src="/static/logic.js"></script>
+</body>
+</html>

@@ -1,0 +1,202 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/page-style.css">
+<link rel="stylesheet" href="/static/forum-style.css">
+
+<div class="page-container">
+    <div class="forum-container" id="post-container">
+        <!-- Post and replies will be loaded here -->
+        <div class="loading-spinner"></div>
+    </div>
+
+    <div class="reply-form-container">
+        <h3>Leave a Reply</h3>
+        <textarea id="reply-content-input" placeholder="Share your thoughts..." rows="5"></textarea>
+        <button id="submit-reply-btn" class="btn-primary">Submit Reply</button>
+        <p id="reply-error" class="error-message"></p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const postContainer = document.getElementById('post-container');
+    const post_id = window.location.pathname.split('/').pop();
+
+    function loadPostAndReplies() {
+        postContainer.innerHTML = '<div class="loading-spinner"></div>';
+        fetch(`/forum/post/${post_id}`)
+            .then(response => response.json())
+            .then(data => {
+                postContainer.innerHTML = ''; // Clear spinner
+                if (data.status === 'success') {
+                    const post = data.post;
+                    const replies = data.replies;
+
+                    // Render Main Post
+                    const postElement = document.createElement('div');
+                    postElement.className = 'post-full';
+                    postElement.innerHTML = `
+                        <div class="post-header">
+                            <h1>${post.Title}</h1>
+                            <div class="post-meta">
+                                By <span class="author">${post.Author_Name}</span> on <span class="timestamp">${post.Created_At}</span>
+                            </div>
+                        </div>
+                        <div class="post-body">
+                            <p>${post.Content.replace(/\n/g, '<br>')}</p>
+                        </div>
+                    `;
+                    postContainer.appendChild(postElement);
+
+                    // Render Replies
+                    const repliesContainer = document.createElement('div');
+                    repliesContainer.className = 'replies-list';
+                    if (replies.length > 0) {
+                        replies.forEach(reply => {
+                            const replyElement = document.createElement('div');
+                            replyElement.className = 'reply-item';
+                            replyElement.innerHTML = `
+                                <div class="reply-meta">
+                                    <span class="author">${reply.Author_Name}</span>
+                                    <span class="timestamp">${reply.Created_At}</span>
+                                </div>
+                                <div class="reply-content">
+                                    <p>${reply.Content.replace(/\n/g, '<br>')}</p>
+                                </div>
+                            `;
+                            repliesContainer.appendChild(replyElement);
+                        });
+                    } else {
+                        const noReplies = document.createElement('p');
+                        noReplies.textContent = 'No replies yet.';
+                        noReplies.style.textAlign = 'center';
+                        noReplies.style.padding = '20px';
+                        repliesContainer.appendChild(noReplies);
+                    }
+                    postContainer.appendChild(repliesContainer);
+
+                } else {
+                    postContainer.innerHTML = `<p>${data.message || 'Post not found.'}</p>`;
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching post:', error);
+                postContainer.innerHTML = '<p>Could not load post. Please try again later.</p>';
+            });
+    }
+
+    loadPostAndReplies();
+
+    // Handle Reply Submission
+    const submitReplyBtn = document.getElementById('submit-reply-btn');
+    const replyError = document.getElementById('reply-error');
+
+    submitReplyBtn.onclick = () => {
+        const content = document.getElementById('reply-content-input').value.trim();
+        const userId = 11; // Hardcoded: User 'Bob Builder' has User_ID 11
+
+        if (!content) {
+            replyError.textContent = 'Reply cannot be empty.';
+            return;
+        }
+        replyError.textContent = '';
+
+        fetch('/forum/replies', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ post_id, content, user_id: userId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                document.getElementById('reply-content-input').value = '';
+                loadPostAndReplies(); // Refresh post and replies
+            } else {
+                replyError.textContent = data.message || 'An error occurred.';
+            }
+        })
+        .catch(error => {
+            console.error("Error adding reply:", error);
+            replyError.textContent = 'Could not add reply. Please try again later.';
+        });
+    };
+});
+</script>
+<style>
+/* --- Single Post View --- */
+.post-full {
+    padding: 25px 30px;
+    border-bottom: 2px solid #e9ecef;
+}
+.post-header h1 {
+    font-size: 2.2rem;
+    margin: 0 0 10px 0;
+    color: #222;
+}
+.post-meta {
+    font-size: 0.9rem;
+    color: #666;
+    margin-bottom: 20px;
+}
+.post-meta .author {
+    font-weight: 600;
+    color: #0056b3;
+}
+.post-body {
+    font-size: 1.1rem;
+    line-height: 1.7;
+    color: #333;
+}
+
+/* --- Replies --- */
+.replies-list {
+    padding: 10px 0;
+}
+.reply-item {
+    padding: 20px 30px;
+    border-bottom: 1px solid #f0f0f0;
+}
+.reply-item:last-child {
+    border-bottom: none;
+}
+.reply-meta {
+    font-size: 0.85rem;
+    color: #777;
+    margin-bottom: 8px;
+}
+.reply-meta .author {
+    font-weight: 600;
+    color: #444;
+}
+.reply-content p {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* --- Reply Form --- */
+.reply-form-container {
+    background: #fff;
+    border-radius: 8px;
+    padding: 25px 30px;
+    margin-top: 2rem;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+}
+.reply-form-container h3 {
+    margin-top: 0;
+    font-size: 1.5rem;
+}
+.reply-form-container textarea {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-size: 1rem;
+    box-sizing: border-box;
+    resize: vertical;
+    min-height: 100px;
+    margin-bottom: 1rem;
+}
+</style>
+{% endblock %}

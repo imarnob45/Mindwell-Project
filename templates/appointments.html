@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+    <title>MindCare | Appointments</title>
+    <link rel="stylesheet" href="/static/mindcare-style.css">
+    <link rel="stylesheet" href="/static/page-style.css">
+</head>
+
+<body>
+    <header class="header">
+        <nav class="nav">
+            <a href="dashboard.html" class="logo">MindCare</a>
+            <ul class="nav-links">
+                <li><a href="dashboard.html">Dashboard</a></li>
+                <li><a href="ai-chat.html">AI Chat</a></li>
+                <li><a href="appointments.html">Appointments</a></li>
+                <li><a href="profile.html">Profile</a></li>
+            </ul>
+            <a href="#footer" class="contact-btn">Get Support</a>
+        </nav>
+    </header>
+
+    <section class="page-header">
+        <div class="page-header-content">
+            <h1>Your Appointments</h1>
+            <p>Manage your therapy sessions and bookings</p>
+        </div>
+    </section>
+
+    <section class="page-content">
+        <div class="content-container">
+            <div class="info-box">
+                <h4>📅 Appointment Management</h4>
+                <p>View your upcoming and past therapy sessions.</p>
+            </div>
+
+            <h2 class="content-title">My Appointments</h2>
+
+            <div class="table-section">
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Counselor</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <!-- JAVASCRIPT WILL FILL THIS -->
+                        <tr><td colspan="5">Loading...</td></tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div style="margin-top: 3rem;">
+                <div class="info-box">
+                    <h4>💡 Need to Book a New Session?</h4>
+                    <a href="available-slots.html" class="resource-btn" style="margin-top: 1rem; display: inline-block;">View Available Slots</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script src="/static/logic.js"></script>
+</body>
+</html>

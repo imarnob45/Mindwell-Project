@@ -1,0 +1,138 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<link rel="stylesheet" href="/static/page-style.css">
+<link rel="stylesheet" href="/static/forum-style.css">
+
+<div class="page-container">
+    <header class="page-header">
+        <h1>Community Forum</h1>
+        <p>A safe space to share and connect with others.</p>
+    </header>
+    
+    <div class="forum-controls">
+        <button id="new-post-btn" class="btn-primary">Create New Post</button>
+    </div>
+
+    <div class="forum-container">
+        <div class="post-list-header">
+            <div class="header-title">Topic</div>
+            <div class="header-replies">Replies</div>
+            <div class="header-author">Author</div>
+        </div>
+        <div class="post-list" id="post-list">
+            <!-- Posts will be loaded here dynamically -->
+            <div class="loading-spinner"></div>
+        </div>
+    </div>
+</div>
+
+<!-- Add New Post Modal -->
+<div id="new-post-modal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <h2>Create a New Post</h2>
+        <input type="text" id="post-title-input" placeholder="Post Title" maxlength="100">
+        <textarea id="post-content-input" placeholder="Share your thoughts..." rows="8"></textarea>
+        <button id="submit-post-btn" class="btn-primary">Submit Post</button>
+        <p id="modal-error" class="error-message"></p>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const postList = document.getElementById('post-list');
+    
+    function loadPosts() {
+        postList.innerHTML = '<div class="loading-spinner"></div>';
+        fetch('/forum/posts')
+            .then(response => response.json())
+            .then(data => {
+                postList.innerHTML = ''; // Clear spinner
+                if (data.status === 'success' && data.posts.length > 0) {
+                    data.posts.forEach(post => {
+                        const postRow = document.createElement('a');
+                        postRow.href = `/forum/post/${post.Post_ID}`;
+                        postRow.className = 'post-row';
+                        postRow.innerHTML = `
+                            <div class="post-title">
+                                <span class="title-text">${post.Title}</span>
+                                <span class="timestamp">${post.Created_At}</span>
+                            </div>
+                            <div class="post-replies">${post.Reply_Count}</div>
+                            <div class="post-author">${post.Author_Name}</div>
+                        `;
+                        postList.appendChild(postRow);
+                    });
+                } else {
+                    postList.innerHTML = '<p>No posts yet. Be the first to create one!</p>';
+                }
+            })
+            .catch(error => {
+                console.error('Error fetching posts:', error);
+                postList.innerHTML = '<p>Could not load forum posts. Please try again later.</p>';
+            });
+    }
+
+    loadPosts();
+
+    // Modal Handling
+    const modal = document.getElementById('new-post-modal');
+    const newPostBtn = document.getElementById('new-post-btn');
+    const closeBtn = document.querySelector('.close-btn');
+    const submitPostBtn = document.getElementById('submit-post-btn');
+    const modalError = document.getElementById('modal-error');
+
+    newPostBtn.onclick = () => {
+        // IMPORTANT: In a real app, we'd check if the user is logged in.
+        // For now, we'll use a placeholder user ID (e.g., 1 for Alice Wonderland).
+        const currentUserId = 10; // Hardcoded User ID for demonstration
+        if (!currentUserId) {
+            alert("You must be logged in to create a post.");
+            window.location.href = '/login.html';
+            return;
+        }
+        modal.style.display = 'block';
+    };
+    closeBtn.onclick = () => modal.style.display = 'none';
+    window.onclick = (event) => {
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    };
+    
+    submitPostBtn.onclick = () => {
+        const title = document.getElementById('post-title-input').value.trim();
+        const content = document.getElementById('post-content-input').value.trim();
+        const userId = 10; // Hardcoded: User 'Alice Wonderland' has User_ID 10 from populate script
+
+        if (!title || !content) {
+            modalError.textContent = 'Title and content cannot be empty.';
+            return;
+        }
+        modalError.textContent = '';
+
+        fetch('/forum/posts', {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ title, content, user_id: userId })
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                modal.style.display = 'none';
+                document.getElementById('post-title-input').value = '';
+                document.getElementById('post-content-input').value = '';
+                loadPosts(); // Refresh the list
+            } else {
+                modalError.textContent = data.message || 'An error occurred.';
+            }
+        })
+        .catch(error => {
+            console.error("Error creating post:", error);
+            modalError.textContent = 'Could not create post. Please try again later.';
+        });
+    };
+});
+</script>
+{% endblock %}
